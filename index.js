@@ -42,10 +42,31 @@ async function run() {
             res.send(centers);
         })
 
+        // app.get("/parcels", async (req, res) => {
+        //     const parcels = await parcelCollection.find().toArray();
+        //     res.send(parcels);
+        // })
+
+
+
+
         app.get("/parcels", async (req, res) => {
-            const parcels = await parcelCollection.find().toArray();
-            res.send(parcels);
+            try {
+                const userEmail = req.query.email;
+                const query = userEmail ? { sender: userEmail } : {};
+                const options = {
+                    sort: { creation_date: -1 }
+                }
+                const parcels = parcelCollection.find(query, options);
+                const result = await parcels.toArray();
+                res.send(result);
+            }
+            catch (error) {
+                console.log("Error fetching parcels", error);
+                res.status(500).send({ message: "Failed to get parcels" });
+            }
         })
+
 
         app.post("/parcels", async (req, res) => {
             try {
