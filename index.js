@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const dotenv = require("dotenv");
 
 require("dotenv").config();
@@ -28,7 +28,6 @@ app.get("/", (req, res) => {
     res.send("ZapShift Server Running 🚚");
 });
 
-
 async function run() {
     try {
         await client.connect();
@@ -41,14 +40,6 @@ async function run() {
             const centers = await serviceCenterCollection.find().toArray();
             res.send(centers);
         })
-
-        // app.get("/parcels", async (req, res) => {
-        //     const parcels = await parcelCollection.find().toArray();
-        //     res.send(parcels);
-        // })
-
-
-
 
         app.get("/parcels", async (req, res) => {
             try {
@@ -67,7 +58,6 @@ async function run() {
             }
         })
 
-
         app.post("/parcels", async (req, res) => {
             try {
                 const newParcel = req.body;
@@ -79,7 +69,17 @@ async function run() {
             }
         });
 
-
+        app.delete("/parcels/:id", async (req, res) => {
+            try {
+                const id = req.params.id;
+                const query = { _id: new ObjectId(id) };
+                const result = await parcelCollection.deleteOne(query);
+                res.send(result)
+            } catch (error) {
+                console.error("Error deleting parcel:", error);
+                res.status(500).send({ message: "Failed to delete parcel" });
+            }
+        });
 
 
 
@@ -92,8 +92,6 @@ async function run() {
     }
 }
 run().catch(console.dir);
-
-
 
 
 app.listen(PORT, () => {
